@@ -1,0 +1,79 @@
+# Default values for matrix-neoboard-bot.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  repository: ghcr.io/nordeck/matrix-neoboard-bot
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created.
+  create: true
+  # The bot does not access the Kubernetes API, no token is mounted
+  automount: false
+  # Annotations to add to the service account.
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template.
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 101
+
+resources: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+## Application settings for the bot
+settings:
+  # URL of the Matrix homeserver (required), e.g. https://matrix.example.org
+  homeserverUrl: ""
+
+  ## All mandatory configuration options are listed below.
+  additionalEnv: []
+    ## Configure the access token (can be skipped if init.getFreshDeviceToken.enabled is activated)
+    # - name: ACCESS_TOKEN
+    #   valueFrom:
+    #     secretKeyRef:
+    #       name: matrix-credentials
+    #       key: access-token
+
+## Settings for the automatic creation and login to a bot user. This is optional
+## and will be executed as init containers. This is an alternative to manually
+## providing an ACCESS_TOKEN.
+init:
+  username: bot-user
+
+  # use the same version as your homeserver
+  synapse:
+    image: matrixdotorg/synapse:v1.123.0
+
+  createUserAccount:
+    enabled: false
+
+  getFreshDeviceToken:
+    enabled: false

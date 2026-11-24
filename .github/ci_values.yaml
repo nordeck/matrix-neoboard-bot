@@ -1,0 +1,11 @@
+settings:
+  homeserverUrl: 'http://synapse.matrix-neoboard.svc.cluster.local:8008'
+
+init:
+  createUserAccount:
+    enabled: true
+  getFreshDeviceToken:
+    enabled: true
+
+imagePullSecrets:
+  - name: ghcr-pull

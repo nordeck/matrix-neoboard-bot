@@ -1,0 +1,82 @@
+{
+  "name": "@nordeck/matrix-neoboard-bot",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A Matrix bot that assists in rooms created by NeoBoard Standalone",
+  "author": "Nordeck IT + Consulting GmbH",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "scripts": {
+    "docker:build": "docker build -t nordeck/matrix-neoboard-bot -f Dockerfile .",
+    "docker:run": "dotenv -c development -- docker run --rm -e HOMESERVER_URL -e ACCESS_TOKEN --name matrix-neoboard-bot nordeck/matrix-neoboard-bot",
+    "docker:stop": "docker stop matrix-neoboard-bot",
+    "docker:remove": "yarn run docker:stop && docker rm -v matrix-neoboard-bot",
+    "docker:inspect": "docker inspect nordeck/matrix-neoboard-bot",
+    "build": "tsc -p tsconfig.build.json",
+    "depcheck": "depcheck --ignores=@vitest/coverage-v8,prettier-plugin-organize-imports,@changesets/cli",
+    "deduplicate": "yarn-deduplicate",
+    "start": "node --env-file-if-exists=.env lib/index.js",
+    "dev": "dotenv -c development -- ts-node src/index.ts",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest",
+    "test:all": "vitest run --coverage",
+    "generate-disclaimer": "cp ./LICENSE ./lib/LICENSE.txt && cp NOTICE ./lib/NOTICE.txt && yarn licenses generate-disclaimer --prod >> ./lib/NOTICE.txt && yarn licenses list --prod --json --no-progress > ./lib/licenses.json",
+    "prepare": "husky",
+    "prettier:check": "prettier --check .",
+    "prettier:write": "prettier --write .",
+    "e2e": "playwright test --headed --project=chromium --workers=1 --reporter=dot"
+  },
+  "engines": {
+    "node": ">=24",
+    "yarn": ">=1.22.1 <2.0.0"
+  },
+  "dependencies": {
+    "@matrix-widget-toolkit/events": "^1.0.0",
+    "joi": "^18.3.2",
+    "matrix-bot-sdk": "npm:@vector-im/matrix-bot-sdk@0.10.1-element.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.31.1",
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.19.2",
+    "@vitest/coverage-v8": "^5.0.5",
+    "depcheck": "^1.4.7",
+    "dotenv-cli": "^8.0.0",
+    "eslint": "^9.39.4",
+    "eslint-plugin-notice": "^1.0.0",
+    "eslint-plugin-promise": "^7.2.1",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.5.2",
+    "prettier": "^3.8.1",
+    "prettier-plugin-organize-imports": "^4.1.0",
+    "testcontainers": "^11.14.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.56.0",
+    "vitest": "^5.0.5",
+    "vite": "^8.3.5",
+    "yarn-deduplicate": "^6.0.2"
+  },
+  "directories": {
+    "lib": "lib"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nordeck/matrix-neoboard-bot.git"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "bash -c \"yarn lint\"",
+      "bash -c \"yarn tsc --pretty\"",
+      "prettier --write"
+    ],
+    "*": [
+      "bash -c \"yarn depcheck\""
+    ],
+    "*.{yaml,yml,json,md}": [
+      "prettier --write"
+    ]
+  },
+  "homepage": "https://github.com/nordeck/matrix-neoboard-bot#readme"
+}

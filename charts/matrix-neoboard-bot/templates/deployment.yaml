@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "matrix-neoboard-bot.fullname" . }}
+  labels:
+    {{- include "matrix-neoboard-bot.labels" . | nindent 4 }}
+spec:
+  # The bot runs as a single instance
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "matrix-neoboard-bot.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "matrix-neoboard-bot.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "matrix-neoboard-bot.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        {{- if .Values.init.createUserAccount.enabled }}
+        - name: createbotuser
+          image: {{ .Values.init.synapse.image }}
+          env:
+            - name: USERTOCREATE
+              value: "{{ .Values.init.username }}"
+            - name: HOMESERVER
+              value: "{{ .Values.settings.homeserverUrl }}"
+            - name: BOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: neoboard-bot-credentials
+                  key: password
+          command:
+            - sh
+            - /scripts/create_bot_account.sh
+            - secret
+          volumeMounts:
+            - name: synapse-config
+              mountPath: /data/homeserver.yaml
+              subPath: homeserver.yaml
+            - name: shell-tools
+              mountPath: /scripts
+        {{- end }}
+        {{- if .Values.init.getFreshDeviceToken.enabled }}
+        - name: getbottoken
+          image: {{ .Values.init.synapse.image }}
+          command:
+            - sh
+            - -x
+            - /scripts/get_bot_token.sh
+          volumeMounts:
+            - name: workdir
+              mountPath: "/work-dir"
+            - name: shell-tools
+              mountPath: /scripts
+          env:
+            - name: USERTOCREATE
+              value: "{{ .Values.init.username }}"
+            - name: HOMESERVER
+              value: "{{ .Values.settings.homeserverUrl }}"
+            - name: BOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: neoboard-bot-credentials
+                  key: password
+        {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: HOMESERVER_URL
+              value: {{ required "homeserverUrl is required" .Values.settings.homeserverUrl | quote }}
+            {{- with .Values.settings.additionalEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /app/storage
+            {{- if .Values.init.getFreshDeviceToken.enabled }}
+            - name: workdir
+              mountPath: "/app/.env"
+              subPath: ".env"
+            {{- end }}
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: workdir
+          emptyDir: {}
+        {{- if or .Values.init.createUserAccount.enabled .Values.init.getFreshDeviceToken.enabled }}
+        - name: shell-tools
+          configMap:
+            name: {{ include "matrix-neoboard-bot.fullname" . }}-sh-tools
+        - name: synapse-config
+          configMap:
+            name: synapse-config
+            items:
+              - key: homeserver.yaml
+                path: homeserver.yaml
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
