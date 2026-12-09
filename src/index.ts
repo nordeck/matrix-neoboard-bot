@@ -89,7 +89,7 @@ import { InviteService, MemberService } from './service';
     }
   });
 
-  const syncFiler = {
+  const syncFilter = {
     account_data: {
       types: [],
     },
@@ -114,7 +114,7 @@ import { InviteService, MemberService } from './service';
     },
   };
 
-  await client.start(syncFiler);
+  await client.start(syncFilter);
   LogService.info('index', 'Bot is running');
 })().catch((error) => {
   LogService.error('index', 'Bot failed to start', error);
