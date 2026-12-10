@@ -11,6 +11,8 @@ Currently, only invites from users on the bot's homeserver are accepted.
 
 The rooms must have `m.room.join_rules` set to `knock` or `knock_restricted` for users to be able to knock.
 
+It should be ensured that appropriate rate limits are configured on the homeserver so the bot can join rooms and send invitations without being throttled.
+
 ## Getting Started
 
 Development on the bot happens at [GitHub](https://github.com/nordeck/matrix-neoboard-bot).
