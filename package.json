@@ -1,6 +1,6 @@
 {
   "name": "@nordeck/matrix-neoboard-bot",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "description": "A Matrix bot that assists in rooms created by NeoBoard Standalone",
   "author": "Nordeck IT + Consulting GmbH",
