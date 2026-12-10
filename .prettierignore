@@ -1,0 +1,6 @@
+/lib
+/storage
+/test-results
+
+# Ignore the helm chart
+charts/

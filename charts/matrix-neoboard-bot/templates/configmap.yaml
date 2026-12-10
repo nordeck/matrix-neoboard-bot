@@ -1,0 +1,8 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ include "matrix-neoboard-bot.fullname" . }}-sh-tools
+data:
+{{ tpl (.Files.Glob "files/shell-tools/create_bot_account.sh").AsConfig . | indent 2 }}
+{{ tpl (.Files.Glob "files/shell-tools/get_bot_token.sh").AsConfig . | indent 2 }}
+
